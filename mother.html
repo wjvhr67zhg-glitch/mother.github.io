@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>母亲节快乐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#3a0a1e;
+  width:100vw;
+  height:100vh;
+  overflow:hidden;
+}
+/* 爱心花瓣样式 */
+.petal{
+  position:absolute;
+  top:-10px;
+  width:10px;
+  height:9px;
+  background:#ffb3d9;
+  opacity:0.7;
+  animation:fall linear infinite;
+}
+.petal::before,
+.petal::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 9px;
+  background: #ffb3d9;
+  border-radius: 50%;
+}
+.petal::before {
+  top: -5px;
+  left: 0;
+}
+.petal::after {
+  top: 0;
+  left: 5px;
+}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg);}
+  100%{transform:translateY(100vh) rotate(360deg);}
+}
+/* 文字样式 */
+.word{
+  position:absolute;
+  white-space:nowrap;
+  font-weight:bold;
+  letter-spacing:1px;
+  color:#ff66aa;
+  text-shadow:0 0 6px #ff66aa;
+  animation: fade 22s linear forwards;
+}
+@keyframes fade{
+  0%{opacity:0;}
+  8%{opacity:1;}
+  92%{opacity:1;}
+  100%{opacity:0;}
+}
+</style>
+</head>
+<body>
+<script>
+// 文字库
+const words = [
+  "母亲节快乐",
+  "妈妈辛苦了",
+  "妈妈我爱你",
+  "愿您平安健康",
+  "岁岁年年安好",
+  "Happy Mother's Day",
+  "感恩有您"
+];
+const colors = ["#ff77bb","#ff99cc","#ffb3dd","#ff66aa"];
+const existingWords = []; // 记录已存在的文字位置
+
+// 生成爱心花瓣
+function createPetal(){
+  const p = document.createElement("div");
+  p.className = "petal";
+  p.style.left = Math.random()*100 + "vw";
+  const size = Math.random()*8 + 6;
+  p.style.width = size + "px";
+  p.style.height = (size * 0.9) + "px";
+  p.style.animationDuration = Math.random()*4 + 3 + "s";
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),7000);
+}
+
+// 碰撞检测：判断新位置是否和已有文字重叠
+function isOverlap(newRect, existingRects){
+  return existingRects.some(rect => 
+    newRect.left < rect.right &&
+    newRect.right > rect.left &&
+    newRect.top < rect.bottom &&
+    newRect.bottom > rect.top
+  );
+}
+
+// 生成不重叠的满屏文字
+function createWord(){
+  const el = document.createElement("div");
+  el.className = "word";
+  el.innerText = words[Math.floor(Math.random()*words.length)];
+  el.style.color = colors[Math.floor(Math.random()*colors.length)];
+  el.style.fontSize = 22 + Math.random()*10 + "px";
+  document.body.appendChild(el);
+  
+  // 获取文字实际宽高
+  const rect = el.getBoundingClientRect();
+  let left, top, newRect;
+  let attempts = 0;
+  const maxAttempts = 30; // 最多尝试30次找不重叠位置
+  
+  do {
+    left = Math.random()*(100 - rect.width/window.innerWidth*100) + "%";
+    top = Math.random()*(100 - rect.height/window.innerHeight*100) + "%";
+    el.style.left = left;
+    el.style.top = top;
+    newRect = el.getBoundingClientRect();
+    attempts++;
+  } while (isOverlap(newRect, existingWords.map(w => w.rect)) && attempts < maxAttempts);
+  
+  if (attempts >= maxAttempts) {
+    el.remove(); // 找不到位置就放弃这次生成
+    return;
+  }
+  
+  // 记录新文字位置
+  existingWords.push({ el, rect: newRect });
+  setTimeout(() => {
+    el.remove();
+    // 从记录中移除
+    const idx = existingWords.findIndex(w => w.el === el);
+    if(idx !== -1) existingWords.splice(idx, 1);
+  }, 22000);
+}
+
+// 定时生成
+setInterval(createPetal, 150);
+setInterval(createWord, 1000);
+</script>
+</body>
+</html>
